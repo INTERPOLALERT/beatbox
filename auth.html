@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeatBox Pro - Sign In</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: #0A0A0A;
+            overflow-x: hidden;
+        }
+        
+        .auth-bg {
+            background: linear-gradient(135deg, #0A0A0A 0%, #1A1A2E 50%, #16213E 100%);
+            position: relative;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .form-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+            border-color: #00D4FF;
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+            outline: none;
+        }
+        
+        .auth-button {
+            background: linear-gradient(135deg, #00D4FF, #8B5CF6);
+            transition: all 0.3s ease;
+        }
+        
+        .auth-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.3);
+        }
+        
+        .auth-switch {
+            color: #00D4FF;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .auth-switch:hover {
+            color: #8B5CF6;
+            text-decoration: underline;
+        }
+        
+        .error-message {
+            color: #EF4444;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        
+        .success-message {
+            color: #10B981;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        
+        .loading-spinner {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .logo-animation {
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+        
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-bg min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-md">
+            <!-- Logo -->
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 bg-gradient-to-r from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-4 logo-animation">
+                    <span class="text-white font-bold text-2xl">BB</span>
+                </div>
+                <h1 class="text-white font-bold text-3xl mb-2">BeatBox Pro</h1>
+                <p class="text-gray-400">Revolutionary Beatboxing Platform</p>
+            </div>
+
+            <!-- Authentication Form -->
+            <div class="glass-card rounded-3xl p-8">
+                <div id="authForm">
+                    <!-- Sign In Form -->
+                    <div id="signInForm" class="auth-form">
+                        <h2 class="text-white font-bold text-2xl mb-6 text-center">Welcome Back</h2>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Username or Email</label>
+                                <input type="text" id="signInUsername" class="form-input w-full px-4 py-3 rounded-xl" placeholder="Enter your username or email">
+                                <div id="signInUsernameError" class="error-message hidden"></div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Password</label>
+                                <input type="password" id="signInPassword" class="form-input w-full px-4 py-3 rounded-xl" placeholder="Enter your password">
+                                <div id="signInPasswordError" class="error-message hidden"></div>
+                            </div>
+                        </div>
+                        
+                        <button id="signInButton" class="auth-button w-full py-3 rounded-xl text-white font-semibold mt-6">
+                            Sign In
+                        </button>
+                        
+                        <div class="text-center mt-4">
+                            <p class="text-gray-400 text-sm">
+                                Don't have an account? 
+                                <span class="auth-switch" onclick="switchToSignUp()">Sign up</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Sign Up Form -->
+                    <div id="signUpForm" class="auth-form hidden">
+                        <h2 class="text-white font-bold text-2xl mb-6 text-center">Create Account</h2>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Username</label>
+                                <input type="text" id="signUpUsername" class="form-input w-full px-4 py-3 rounded-xl" placeholder="Choose a username">
+                                <div id="signUpUsernameError" class="error-message hidden"></div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Email</label>
+                                <input type="email" id="signUpEmail" class="form-input w-full px-4 py-3 rounded-xl" placeholder="Enter your email">
+                                <div id="signUpEmailError" class="error-message hidden"></div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Password</label>
+                                <input type="password" id="signUpPassword" class="form-input w-full px-4 py-3 rounded-xl" placeholder="Create a password">
+                                <div id="signUpPasswordError" class="error-message hidden"></div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Confirm Password</label>
+                                <input type="password" id="signUpConfirmPassword" class="form-input w-full px-4 py-3 rounded-xl" placeholder="Confirm your password">
+                                <div id="signUpConfirmPasswordError" class="error-message hidden"></div>
+                            </div>
+                        </div>
+                        
+                        <button id="signUpButton" class="auth-button w-full py-3 rounded-xl text-white font-semibold mt-6">
+                            Create Account
+                        </button>
+                        
+                        <div class="text-center mt-4">
+                            <p class="text-gray-400 text-sm">
+                                Already have an account? 
+                                <span class="auth-switch" onclick="switchToSignIn()">Sign in</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Success Message -->
+                <div id="successMessage" class="hidden text-center">
+                    <div class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-white font-bold text-xl mb-2">Success!</h3>
+                    <p class="text-gray-400 mb-6">Redirecting to BeatBox Pro...</p>
+                </div>
+            </div>
+
+            <!-- Terms and Privacy -->
+            <div class="text-center mt-6">
+                <p class="text-gray-500 text-xs">
+                    By continuing, you agree to our 
+                    <a href="#" class="text-blue-400 hover:underline">Terms of Service</a> and 
+                    <a href="#" class="text-blue-400 hover:underline">Privacy Policy</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // User database simulation
+        class UserDatabase {
+            constructor() {
+                this.users = this.loadUsers();
+            }
+
+            loadUsers() {
+                const saved = localStorage.getItem('beatboxProUsers');
+                return saved ? JSON.parse(saved) : [];
+            }
+
+            saveUsers() {
+                localStorage.setItem('beatboxProUsers', JSON.stringify(this.users));
+            }
+
+            createUser(username, email, password) {
+                // Check if user already exists
+                if (this.users.find(user => user.username === username || user.email === email)) {
+                    return { success: false, message: 'User already exists' };
+                }
+
+                const user = {
+                    id: this.generateUUID(),
+                    username,
+                    email,
+                    password: this.hashPassword(password), // In real app, use proper encryption
+                    createdAt: Date.now(),
+                    profile: {
+                        displayName: username,
+                        bio: '',
+                        avatar: `resources/user-avatars/avatar-${Math.floor(Math.random() * 6) + 1}.jpg`,
+                        followers: 0,
+                        following: 0,
+                        totalBattles: 0,
+                        wins: 0,
+                        beatDNAProfile: null
+                    }
+                };
+
+                this.users.push(user);
+                this.saveUsers();
+                return { success: true, user };
+            }
+
+            authenticateUser(username, password) {
+                const user = this.users.find(u => 
+                    u.username === username || u.email === username
+                );
+
+                if (!user) {
+                    return { success: false, message: 'User not found' };
+                }
+
+                if (user.password !== this.hashPassword(password)) {
+                    return { success: false, message: 'Invalid password' };
+                }
+
+                return { success: true, user };
+            }
+
+            hashPassword(password) {
+                // Simple hash for demo - use proper encryption in production
+                let hash = 0;
+                for (let i = 0; i < password.length; i++) {
+                    const char = password.charCodeAt(i);
+                    hash = ((hash << 5) - hash) + char;
+                    hash = hash & hash; // Convert to 32-bit integer
+                }
+                return hash.toString();
+            }
+
+            generateUUID() {
+                return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                    const r = Math.random() * 16 | 0;
+                    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                    return v.toString(16);
+                });
+            }
+        }
+
+        // Initialize database
+        const userDB = new UserDatabase();
+
+        // Form validation and submission
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function validatePassword(password) {
+            return password.length >= 6;
+        }
+
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            errorElement.classList.remove('hidden');
+        }
+
+        function hideError(elementId) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.classList.add('hidden');
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.error-message').forEach(el => el.classList.add('hidden'));
+        }
+
+        function showLoading(button) {
+            button.innerHTML = '<div class="loading-spinner mx-auto"></div>';
+            button.disabled = true;
+        }
+
+        function hideLoading(button, text) {
+            button.innerHTML = text;
+            button.disabled = false;
+        }
+
+        function showSuccess() {
+            document.getElementById('authForm').classList.add('hidden');
+            document.getElementById('successMessage').classList.remove('hidden');
+            
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 2000);
+        }
+
+        // Sign In functionality
+        document.getElementById('signInButton').addEventListener('click', async () => {
+            clearErrors();
+            
+            const username = document.getElementById('signInUsername').value.trim();
+            const password = document.getElementById('signInPassword').value;
+            const button = document.getElementById('signInButton');
+
+            if (!username) {
+                showError('signInUsernameError', 'Username or email is required');
+                return;
+            }
+
+            if (!password) {
+                showError('signInPasswordError', 'Password is required');
+                return;
+            }
+
+            showLoading(button);
+
+            // Simulate network delay
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            const result = userDB.authenticateUser(username, password);
+
+            if (result.success) {
+                // Store user session
+                localStorage.setItem('currentUser', JSON.stringify(result.user));
+                showSuccess();
+            } else {
+                hideLoading(button, 'Sign In');
+                if (result.message === 'User not found') {
+                    showError('signInUsernameError', result.message);
+                } else {
+                    showError('signInPasswordError', result.message);
+                }
+            }
+        });
+
+        // Sign Up functionality
+        document.getElementById('signUpButton').addEventListener('click', async () => {
+            clearErrors();
+            
+            const username = document.getElementById('signUpUsername').value.trim();
+            const email = document.getElementById('signUpEmail').value.trim();
+            const password = document.getElementById('signUpPassword').value;
+            const confirmPassword = document.getElementById('signUpConfirmPassword').value;
+            const button = document.getElementById('signUpButton');
+
+            let hasError = false;
+
+            if (!username) {
+                showError('signUpUsernameError', 'Username is required');
+                hasError = true;
+            } else if (username.length < 3) {
+                showError('signUpUsernameError', 'Username must be at least 3 characters');
+                hasError = true;
+            }
+
+            if (!email) {
+                showError('signUpEmailError', 'Email is required');
+                hasError = true;
+            } else if (!validateEmail(email)) {
+                showError('signUpEmailError', 'Please enter a valid email');
+                hasError = true;
+            }
+
+            if (!password) {
+                showError('signUpPasswordError', 'Password is required');
+                hasError = true;
+            } else if (!validatePassword(password)) {
+                showError('signUpPasswordError', 'Password must be at least 6 characters');
+                hasError = true;
+            }
+
+            if (!confirmPassword) {
+                showError('signUpConfirmPasswordError', 'Please confirm your password');
+                hasError = true;
+            } else if (password !== confirmPassword) {
+                showError('signUpConfirmPasswordError', 'Passwords do not match');
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            showLoading(button);
+
+            // Simulate network delay
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            const result = userDB.createUser(username, email, password);
+
+            if (result.success) {
+                // Auto login after signup
+                localStorage.setItem('currentUser', JSON.stringify(result.user));
+                showSuccess();
+            } else {
+                hideLoading(button, 'Create Account');
+                if (result.message === 'User already exists') {
+                    showError('signUpUsernameError', 'Username or email already taken');
+                }
+            }
+        });
+
+        // Form switching
+        function switchToSignUp() {
+            document.getElementById('signInForm').classList.add('hidden');
+            document.getElementById('signUpForm').classList.remove('hidden');
+            clearErrors();
+            clearFormFields();
+        }
+
+        function switchToSignIn() {
+            document.getElementById('signUpForm').classList.add('hidden');
+            document.getElementById('signInForm').classList.remove('hidden');
+            clearErrors();
+            clearFormFields();
+        }
+
+        function clearFormFields() {
+            document.querySelectorAll('input').forEach(input => input.value = '');
+        }
+
+        // Enter key support
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const activeForm = document.getElementById('signInForm').classList.contains('hidden') ? 
+                    'signUpButton' : 'signInButton';
+                document.getElementById(activeForm).click();
+            }
+        });
+
+        // Check if user is already logged in
+        window.addEventListener('load', () => {
+            const currentUser = localStorage.getItem('currentUser');
+            if (currentUser) {
+                window.location.href = 'index.html';
+            }
+        });
+
+        // Initialize animations
+        anime({
+            targets: '.glass-card',
+            opacity: [0, 1],
+            translateY: [30, 0],
+            duration: 800,
+            easing: 'easeOutQuart'
+        });
+
+        anime({
+            targets: '.logo-animation',
+            opacity: [0, 1],
+            scale: [0.8, 1],
+            duration: 1000,
+            easing: 'easeOutElastic(1, .8)',
+            delay: 200
+        });
+    </script>
+</body>
+</html>

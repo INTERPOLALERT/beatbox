@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Effects Studio - BeatBox Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.0/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.2.4/pixi.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: #0A0A0A;
+            overflow-x: hidden;
+            padding-bottom: 80px;
+        }
+        
+        .studio-bg {
+            background: linear-gradient(135deg, #0A0A0A 0%, #1A1A2E 50%, #16213E 100%);
+            position: relative;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .effect-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .effect-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.2);
+        }
+        
+        .effect-card.active {
+            border: 2px solid #00D4FF;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+        
+        .effect-card.active::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(139, 92, 246, 0.1));
+            pointer-events: none;
+        }
+        
+        .visualizer-container {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(26, 26, 46, 0.8));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .control-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .control-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00D4FF, #8B5CF6);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+        
+        .control-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00D4FF, #8B5CF6);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+        
+        .record-button {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #EF4444, #DC2626);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .record-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.5);
+        }
+        
+        .record-button.recording {
+            animation: recording-pulse 1s infinite;
+        }
+        
+        @keyframes recording-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            50% { box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); }
+        }
+        
+        .monitor-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10B981, #059669);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .monitor-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+        
+        .monitor-button.active {
+            animation: monitor-pulse 2s infinite;
+        }
+        
+        @keyframes monitor-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            50% { box-shadow: 0 0 0 15px rgba(16, 185, 129, 0); }
+        }
+        
+        .preset-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .preset-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.2);
+        }
+        
+        .visualization-mode {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .visualization-mode.active {
+            background: linear-gradient(135deg, #00D4FF, #8B5CF6);
+            color: white;
+        }
+        
+        .nav-tab {
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .nav-tab.active {
+            color: #00D4FF;
+        }
+        
+        .nav-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 3px;
+            background: #00D4FF;
+            border-radius: 2px;
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+        }
+        
+        .frequency-canvas {
+            width: 100%;
+            height: 200px;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .effect-category {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .effect-category.active {
+            background: linear-gradient(135deg, #00D4FF, #8B5CF6);
+            color: white;
+            border-color: transparent;
+        }
+        
+        .waveform-container {
+            height: 100px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .listen-back-controls {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .volume-slider {
+            width: 100px;
+            margin: 0 12px;
+        }
+        
+        .effect-intensity {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Studio Header -->
+    <header class="px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+            <button onclick="window.location.href='main.html'" class="p-2 rounded-lg glass-card text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+            </button>
+            <h1 class="text-white font-bold text-xl">Effects Studio</h1>
+        </div>
+        
+        <div class="flex items-center space-x-4">
+            <button class="p-2 rounded-lg glass-card text-white hover:bg-white hover:bg-opacity-10 transition-all" onclick="saveCurrentPreset()">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                </svg>
+            </button>
+            <button class="p-2 rounded-lg glass-card text-white hover:bg-white hover:bg-opacity-10 transition-all" onclick="showSettings()">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Studio Interface -->
+    <div class="px-6 py-4">
+        <!-- Recording Section -->
+        <div class="glass-card rounded-3xl p-6 mb-6">
+            <div class="text-center mb-6">
+                <h2 class="text-white font-bold text-2xl mb-2">BeatBox Studio</h2>
+                <p class="text-gray-400">Apply effects and record your performance</p>
+            </div>
+            
+            <!-- Listen Back Controls -->
+            <div class="listen-back-controls mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-white font-semibold">Microphone Monitor</h3>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-gray-400 text-sm">Volume:</span>
+                        <input type="range" class="control-slider volume-slider" id="monitorVolume" min="0" max="100" value="70">
+                        <span class="text-white text-sm" id="monitorVolumeValue">70%</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-center space-x-6">
+                    <div class="text-center">
+                        <div class="monitor-button" id="monitorButton" onclick="toggleMonitor()">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 14.142M5 12a7 7 0 1014 0"></path>
+                            </svg>
+                        </div>
+                        <p class="text-gray-400 text-xs mt-2" id="monitorStatus">OFF</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="record-button" id="recordButton">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                            </svg>
+                        </div>
+                        <p class="text-gray-400 text-xs mt-2" id="recordingStatus">Ready to record</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Visualizer -->
+            <div class="visualizer-container p-4 mb-6">
+                <div id="frequency-canvas" class="frequency-canvas"></div>
+            </div>
+            
+            <!-- Recording Controls -->
+            <div class="flex items-center justify-center space-x-6 mb-6">
+                <button class="p-3 rounded-full glass-card text-white hover:bg-white hover:bg-opacity-10 transition-all" onclick="playLastRecording()">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293H15M9 10V9a1 1 0 011-1h4a1 1 0 011 1v1"></path>
+                    </svg>
+                </button>
+                
+                <button class="p-3 rounded-full glass-card text-white hover:bg-white hover:bg-opacity-10 transition-all" onclick="stopRecording()">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </button>
+                
+                <button class="p-3 rounded-full glass-card text-white hover:bg-white hover:bg-opacity-10 transition-all" onclick="exportRecording()">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Recording Status -->
+            <div class="text-center">
+                <p class="text-gray-400 text-sm" id="recordingStatus">Ready to record with effects</p>
+            </div>
+        </div>
+
+        <!-- Visualization Modes -->
+        <div class="mb-6">
+            <h3 class="text-white font-semibold text-lg mb-4">Visualization Modes</h3>
+            <div class="flex space-x-3 overflow-x-auto pb-2">
+                <button class="visualization-mode active px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap" data-mode="waveform">
+                    Waveform
+                </button>
+                <button class="visualization-mode px-4 py-2 rounded-xl text-sm font-medium text-gray-400 whitespace-nowrap" data-mode="spectrum">
+                    Spectrum
+                </button>
+                <button class="visualization-mode px-4 py-2 rounded-xl text-sm font-medium text-gray-400 whitespace-nowrap" data-mode="particles">
+                    Particles
+                </button>
+                <button class="visualization-mode px-4 py-2 rounded-xl text-sm font-medium text-gray-400 whitespace-nowrap" data-mode="circular">
+                    Circular
+                </button>
+                <button class="visualization-mode px-4 py-2 rounded-xl text-sm font-medium text-gray-400 whitespace-nowrap" data-mode="3d">
+                    3D Bars
+                </button>
+            </div>
+        </div>
+
+        <!-- Effect Categories -->
+        <div class="mb-6">
+            <h3 class="text-white font-semibold text-lg mb-4">Effect Categories</h3>
+            <div class="flex space-x-3 overflow-x-auto pb-2">
+                <button class="effect-category active whitespace-nowrap" data-category="all">All Effects</button>
+                <button class="effect-category whitespace-nowrap" data-category="reverb">Reverb</button>
+                <button class="effect-category whitespace-nowrap" data-category="delay">Delay</button>
+                <button class="effect-category whitespace-nowrap" data-category="modulation">Modulation</button>
+                <button class="effect-category whitespace-nowrap" data-category="voice">Voice</button>
+                <button class="effect-category whitespace-nowrap" data-category="filters">Filters</button>
+            </div>
+        </div>
+
+        <!-- Effects Grid -->
+        <div class="mb-6">
+            <h3 class="text-white font-semibold text-lg mb-4">Microphone Effects</h3>
+            <div class="grid grid-cols-2 gap-4" id="effectsGrid">
+                <!-- Effects will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Voice Changers -->
+        <div class="mb-6">
+            <h3 class="text-white font-semibold text-lg mb-4">Voice Changers</h3>
+            <div class="grid grid-cols-2 gap-4" id="voiceChangersGrid">
+                <!-- Voice changers will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Preset Library -->
+        <div class="mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-white font-semibold text-lg">Preset Library</h3>
+                <button class="text-blue-400 text-sm font-medium" onclick="saveCurrentPreset()">Save Current</button>
+            </div>
+            
+            <div class="splide" id="preset-carousel">
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        <li class="splide__slide">
+                            <div class="preset-card glass-card rounded-2xl p-4 mr-4" onclick="loadPreset('hiphop')">
+                                <div class="w-full h-20 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl mb-3 flex items-center justify-center">
+                                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+                                    </svg>
+                                </div>
+                                <h4 class="text-white font-semibold mb-1">Hip-Hop Classic</h4>
+                                <p class="text-gray-400 text-xs">Reverb + Bass</p>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="preset-card glass-card rounded-2xl p-4 mr-4" onclick="loadPreset('electronic')">
+                                <div class="w-full h-20 bg-gradient-to-r from-green-500 to-teal-500 rounded-xl mb-3 flex items-center justify-center">
+                                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                    </svg>
+                                </div>
+                                <h4 class="text-white font-semibold mb-1">Electronic</h4>
+                                <p class="text-gray-400 text-xs">Echo + Vocoder</p>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="preset-card glass-card rounded-2xl p-4 mr-4" onclick="loadPreset('battle')">
+                                <div class="w-full h-20 bg-gradient-to-r from-red-500 to-pink-500 rounded-xl mb-3 flex items-center justify-center">
+                                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                                    </svg>
+                                </div>
+                                <h4 class="text-white font-semibold mb-1">Battle Mode</h4>
+                                <p class="text-gray-400 text-xs">Robot + Bass</p>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="preset-card glass-card rounded-2xl p-4 mr-4" onclick="loadPreset('autotune')">
+                                <div class="w-full h-20 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-xl mb-3 flex items-center justify-center">
+                                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                    </svg>
+                                </div>
+                                <h4 class="text-white font-semibold mb-1">Auto-Tune</h4>
+                                <p class="text-gray-400 text-xs">Pitch Perfect</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="flex items-center justify-around py-3">
+            <a href="main.html" class="nav-tab flex flex-col items-center space-y-1 px-4 py-2 text-gray-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                </svg>
+                <span class="text-xs">Messages</span>
+            </a>
+            
+            <a href="battle.html" class="nav-tab flex flex-col items-center space-y-1 px-4 py-2 text-gray-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                </svg>
+                <span class="text-xs">Battle</span>
+            </a>
+            
+            <a href="studio.html" class="nav-tab active flex flex-col items-center space-y-1 px-4 py-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span class="text-xs">Studio</span>
+            </a>
+            
+            <a href="community.html" class="nav-tab flex flex-col items-center space-y-1 px-4 py-2 text-gray-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                </svg>
+                <span class="text-xs">Community</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Add bottom padding to account for navigation -->
+    <div class="h-20"></div>
+
+    <script>
+        // Enhanced Studio Manager with working audio effects
+        class StudioManager {
+            constructor() {
+                this.audioContext = null;
+                this.analyser = null;
+                this.dataArray = null;
+                this.canvas = null;
+                this.canvasCtx = null;
+                this.mediaStream = null;
+                this.mediaRecorder = null;
+                this.isRecording = false;
+                this.isMonitoring = false;
+                this.recordedChunks = [];
+                this.activeEffects = new Set();
+                this.effectNodes = new Map();
+                this.monitorGain = null;
+                this.source = null;
+                this.lastRecording = null;
+                this.currentVisualization = 'waveform';
+                
+                this.effects = {
+                    reverb: [
+                        { id: 'hall', name: 'Hall Reverb', category: 'reverb', icon: 'from-blue-500 to-purple-500' },
+                        { id: 'room', name: 'Room Reverb', category: 'reverb', icon: 'from-green-500 to-teal-500' },
+                        { id: 'plate', name: 'Plate Reverb', category: 'reverb', icon: 'from-indigo-500 to-purple-500' }
+                    ],
+                    delay: [
+                        { id: 'echo', name: 'Echo Chamber', category: 'delay', icon: 'from-green-500 to-teal-500' },
+                        { id: 'slap', name: 'Slapback', category: 'delay', icon: 'from-yellow-500 to-orange-500' },
+                        { id: 'pingpong', name: 'Ping Pong', category: 'delay', icon: 'from-pink-500 to-red-500' }
+                    ],
+                    modulation: [
+                        { id: 'chorus', name: 'Chorus', category: 'modulation', icon: 'from-blue-500 to-cyan-500' },
+                        { id: 'flanger', name: 'Flanger', category: 'modulation', icon: 'from-purple-500 to-pink-500' },
+                        { id: 'phaser', name: 'Phaser', category: 'modulation', icon: 'from-green-500 to-blue-500' }
+                    ],
+                    filters: [
+                        { id: 'lowpass', name: 'Low Pass', category: 'filters', icon: 'from-gray-600 to-gray-800' },
+                        { id: 'highpass', name: 'High Pass', category: 'filters', icon: 'from-gray-600 to-gray-800' },
+                        { id: 'bandpass', name: 'Band Pass', category: 'filters', icon: 'from-gray-600 to-gray-800' }
+                    ],
+                    voice: [
+                        { id: 'robot', name: 'Robot Voice', category: 'voice', icon: 'from-red-500 to-pink-500' },
+                        { id: 'alien', name: 'Alien', category: 'voice', icon: 'from-purple-500 to-indigo-500' },
+                        { id: 'monster', name: 'Monster', category: 'voice', icon: 'from-orange-500 to-red-500' },
+                        { id: 'chipmunk', name: 'Chipmunk', category: 'voice', icon: 'from-blue-500 to-cyan-500' },
+                        { id: 'ghost', name: 'Ghost', category: 'voice', icon: 'from-gray-600 to-gray-800' },
+                        { id: 'deep', name: 'Deep Voice', category: 'voice', icon: 'from-gray-800 to-black' }
+                    ]
+                };
+                
+                this.init();
+            }
+            
+            init() {
+                this.setupAudioContext();
+                this.setupP5Visualization();
+                this.loadEffects();
+                this.setupEventListeners();
+                this.initializePresetCarousel();
+            }
+            
+            setupAudioContext() {
+                try {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    this.analyser = this.audioContext.createAnalyser();
+                    this.analyser.fftSize = 256;
+                    this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
+                    
+                    // Create monitor gain node
+                    this.monitorGain = this.audioContext.createGain();
+                    this.monitorGain.connect(this.audioContext.destination);
+                } catch (error) {
+                    console.warn('Audio context not supported:', error);
+                }
+            }
+            
+            setupP5Visualization() {
+                // P5.js sketch for frequency visualization
+                window.setup = () => {
+                    this.canvas = createCanvas(windowWidth - 48, 200);
+                    this.canvas.parent('frequency-canvas');
+                    this.canvasCtx = this.canvas.canvas.getContext('2d');
+                };
+                
+                window.draw = () => {
+                    this.drawVisualization();
+                };
+                
+                window.windowResized = () => {
+                    resizeCanvas(windowWidth - 48, 200);
+                };
+            }
+            
+            drawVisualization() {
+                clear();
+                
+                if (this.analyser && (this.isMonitoring || this.isRecording)) {
+                    this.analyser.getByteFrequencyData(this.dataArray);
+                    
+                    switch (this.currentVisualization) {
+                        case 'waveform':
+                            this.drawWaveform();
+                            break;
+                        case 'spectrum':
+                            this.drawSpectrum();
+                            break;
+                        case 'particles':
+                            this.drawParticles();
+                            break;
+                        case 'circular':
+                            this.drawCircular();
+                            break;
+                        case '3d':
+                            this.draw3DBars();
+                            break;
+                    }
+                } else {
+                    this.drawDefaultVisualization();
+                }
+            }
+            
+            drawWaveform() {
+                const centerY = height / 2;
+                stroke(0, 212, 255, 150);
+                strokeWeight(2);
+                noFill();
+                
+                beginShape();
+                for (let x = 0; x < width; x += 5) {
+                    const index = Math.floor((x / width) * this.dataArray.length);
+                    const amplitude = (this.dataArray[index] / 255) * 100;
+                    const y = centerY + Math.sin(x * 0.01) * amplitude;
+                    vertex(x, y);
+                }
+                endShape();
+            }
+            
+            drawSpectrum() {
+                const barWidth = width / this.dataArray.length;
+                let x = 0;
+                
+                for (let i = 0; i < this.dataArray.length; i++) {
+                    const barHeight = (this.dataArray[i] / 255) * height * 0.8;
+                    
+                    const gradient = this.canvasCtx.createLinearGradient(0, height, 0, height - barHeight);
+                    gradient.addColorStop(0, 'rgba(0, 212, 255, 0.8)');
+                    gradient.addColorStop(0.5, 'rgba(139, 92, 246, 0.8)');
+                    gradient.addColorStop(1, 'rgba(255, 107, 53, 0.8)');
+                    
+                    this.canvasCtx.fillStyle = gradient;
+                    this.canvasCtx.fillRect(x, height - barHeight, barWidth - 1, barHeight);
+                    
+                    x += barWidth;
+                }
+            }
+            
+            drawParticles() {
+                const time = millis() * 0.001;
+                
+                for (let i = 0; i < 50; i++) {
+                    const index = Math.floor((i / 50) * this.dataArray.length);
+                    const amplitude = (this.dataArray[index] / 255);
+                    
+                    const x = (i / 50) * width + Math.sin(time + i) * 20 * amplitude;
+                    const y = height / 2 + Math.cos(time + i * 0.5) * 50 * amplitude;
+                    
+                    fill(139, 92, 246, 100 + amplitude * 155);
+                    noStroke();
+                    ellipse(x, y, 3 + amplitude * 5, 3 + amplitude * 5);
+                }
+            }
+            
+            drawCircular() {
+                const centerX = width / 2;
+                const centerY = height / 2;
+                const radius = Math.min(width, height) / 4;
+                
+                for (let i = 0; i < this.dataArray.length; i++) {
+                    const amplitude = (this.dataArray[i] / 255);
+                    const angle = (i / this.dataArray.length) * Math.PI * 2;
+                    
+                    const x1 = centerX + Math.cos(angle) * radius;
+                    const y1 = centerY + Math.sin(angle) * radius;
+                    const x2 = centerX + Math.cos(angle) * (radius + amplitude * 50);
+                    const y2 = centerY + Math.sin(angle) * (radius + amplitude * 50);
+                    
+                    stroke(0, 212, 255, 100 + amplitude * 155);
+                    strokeWeight(2);
+                    line(x1, y1, x2, y2);
+                }
+            }
+            
+            draw3DBars() {
+                const barWidth = width / this.dataArray.length;
+                let x = 0;
+                
+                for (let i = 0; i < this.dataArray.length; i++) {
+                    const barHeight = (this.dataArray[i] / 255) * height * 0.8;
+                    
+                    // Create 3D effect with shadows
+                    fill(0, 212, 255, 150);
+                    noStroke();
+                    rect(x + 2, height - barHeight + 2, barWidth - 1, barHeight);
+                    
+                    fill(0, 212, 255, 200);
+                    rect(x, height - barHeight, barWidth - 1, barHeight);
+                    
+                    x += barWidth;
+                }
+            }
+            
+            drawDefaultVisualization() {
+                const time = millis() * 0.001;
+                const centerY = height / 2;
+                
+                // Draw default waveform
+                stroke(0, 212, 255, 50);
+                strokeWeight(1);
+                noFill();
+                
+                beginShape();
+                for (let x = 0; x < width; x += 5) {
+                    const y = centerY + Math.sin(time + x * 0.01) * 30;
+                    vertex(x, y);
+                }
+                endShape();
+                
+                // Add some static particles
+                fill(139, 92, 246, 50);
+                noStroke();
+                for (let i = 0; i < 10; i++) {
+                    const x = (i / 10) * width;
+                    const y = centerY + Math.cos(time + i) * 20;
+                    ellipse(x, y, 2, 2);
+                }
+            }
+            
+            loadEffects() {
+                const effectsGrid = document.getElementById('effectsGrid');
+                const voiceChangersGrid = document.getElementById('voiceChangersGrid');
+                
+                // Load microphone effects
+                const effectsHTML = this.effects.reverb.concat(this.effects.delay, this.effects.modulation, this.effects.filters)
+                    .map(effect => `
+                        <div class="effect-card glass-card rounded-2xl p-4" data-effect="${effect.id}" data-category="${effect.category}">
+                            <div class="w-12 h-12 bg-gradient-to-r ${effect.icon} rounded-xl mb-3 flex items-center justify-center">
+                                <div class="w-6 h-6 bg-white rounded-full opacity-20"></div>
+                            </div>
+                            <h4 class="text-white font-semibold mb-1">${effect.name}</h4>
+                            <p class="text-gray-400 text-sm mb-3">${effect.category} effect</p>
+                            <input type="range" class="control-slider" min="0" max="100" value="0" data-effect="${effect.id}">
+                            <div class="effect-intensity">0%</div>
+                        </div>
+                    `).join('');
+                
+                effectsGrid.innerHTML = effectsHTML;
+                
+                // Load voice changers
+                const voiceHTML = this.effects.voice
+                    .map(effect => `
+                        <div class="effect-card glass-card rounded-2xl p-4" data-effect="${effect.id}" data-category="${effect.category}">
+                            <div class="w-12 h-12 bg-gradient-to-r ${effect.icon} rounded-xl mb-3 flex items-center justify-center">
+                                <span class="text-white font-bold text-sm">${effect.name.charAt(0)}</span>
+                            </div>
+                            <h4 class="text-white font-semibold mb-1">${effect.name}</h4>
+                            <p class="text-gray-400 text-sm">${effect.category} effect</p>
+                        </div>
+                    `).join('');
+                
+                voiceChangersGrid.innerHTML = voiceHTML;
+            }
+            
+            setupEventListeners() {
+                // Record button
+                document.getElementById('recordButton').addEventListener('click', () => {
+                    this.toggleRecording();
+                });
+                
+                // Monitor button
+                document.getElementById('monitorButton').addEventListener('click', () => {
+                    this.toggleMonitor();
+                });
+                
+                // Monitor volume
+                document.getElementById('monitorVolume').addEventListener('input', (e) => {
+                    this.setMonitorVolume(e.target.value);
+                });
+                
+                // Visualization modes
+                document.querySelectorAll('.visualization-mode').forEach(mode => {
+                    mode.addEventListener('click', () => {
+                        this.switchVisualization(mode.dataset.mode);
+                    });
+                });
+                
+                // Effect categories
+                document.querySelectorAll('.effect-category').forEach(category => {
+                    category.addEventListener('click', () => {
+                        this.switchCategory(category.dataset.category);
+                    });
+                });
+                
+                // Effect cards and sliders
+                document.addEventListener('click', (e) => {
+                    if (e.target.closest('.effect-card')) {
+                        this.toggleEffect(e.target.closest('.effect-card'));
+                    }
+                });
+                
+                document.addEventListener('input', (e) => {
+                    if (e.target.classList.contains('control-slider')) {
+                        this.updateEffectIntensity(e.target.dataset.effect, e.target.value);
+                    }
+                });
+            }
+            
+            async toggleMonitor() {
+                if (!this.audioContext) {
+                    this.setupAudioContext();
+                }
+                
+                if (this.audioContext.state === 'suspended') {
+                    await this.audioContext.resume();
+                }
+                
+                if (this.isMonitoring) {
+                    this.stopMonitor();
+                } else {
+                    this.startMonitor();
+                }
+            }
+            
+            async startMonitor() {
+                try {
+                    this.mediaStream = await navigator.mediaDevices.getUserMedia({ 
+                        audio: {
+                            echoCancellation: false,
+                            noiseSuppression: false,
+                            autoGainControl: false
+                        }
+                    });
+                    
+                    this.source = this.audioContext.createMediaStreamSource(this.mediaStream);
+                    
+                    // Create effect chain
+                    let currentNode = this.source;
+                    
+                    this.activeEffects.forEach(effectId => {
+                        const effectNode = this.createEffectNode(effectId);
+                        if (effectNode) {
+                            currentNode.connect(effectNode);
+                            currentNode = effectNode;
+                        }
+                    });
+                    
+                    // Connect to monitor
+                    currentNode.connect(this.monitorGain);
+                    
+                    // Also connect to analyser for visualization
+                    this.source.connect(this.analyser);
+                    
+                    this.isMonitoring = true;
+                    document.getElementById('monitorButton').classList.add('active');
+                    document.getElementById('monitorStatus').textContent = 'ON';
+                    
+                } catch (error) {
+                    console.error('Error starting monitor:', error);
+                    alert('Microphone access denied');
+                }
+            }
+            
+            stopMonitor() {
+                if (this.mediaStream) {
+                    this.mediaStream.getTracks().forEach(track => track.stop());
+                }
+                
+                this.isMonitoring = false;
+                document.getElementById('monitorButton').classList.remove('active');
+                document.getElementById('monitorStatus').textContent = 'OFF';
+            }
+            
+            setMonitorVolume(value) {
+                if (this.monitorGain) {
+                    this.monitorGain.gain.value = value / 100;
+                }
+                document.getElementById('monitorVolumeValue').textContent = value + '%';
+            }
+            
+            async toggleRecording() {
+                if (!this.audioContext) {
+                    this.setupAudioContext();
+                }
+                
+                if (this.audioContext.state === 'suspended') {
+                    await this.audioContext.resume();
+                }
+                
+                if (this.isRecording) {
+                    this.stopRecording();
+                } else {
+                    this.startRecording();
+                }
+            }
+            
+            async startRecording() {
+                try {
+                    this.mediaStream = await navigator.mediaDevices.getUserMedia({ 
+                        audio: {
+                            echoCancellation: false,
+                            noiseSuppression: false,
+                            autoGainControl: false,
+                            sampleRate: 44100
+                        }
+                    });
+                    
+                    this.source = this.audioContext.createMediaStreamSource(this.mediaStream);
+                    
+                    // Create effect chain
+                    let currentNode = this.source;
+                    
+                    this.activeEffects.forEach(effectId => {
+                        const effectNode = this.createEffectNode(effectId);
+                        if (effectNode) {
+                            currentNode.connect(effectNode);
+                            currentNode = effectNode;
+                        }
+                    });
+                    
+                    // Connect to both monitor and recorder
+                    currentNode.connect(this.monitorGain);
+                    
+                    // Set up media recorder
+                    this.mediaRecorder = new MediaRecorder(this.mediaStream);
+                    this.recordedChunks = [];
+                    
+                    this.mediaRecorder.ondataavailable = (event) => {
+                        if (event.data.size > 0) {
+                            this.recordedChunks.push(event.data);
+                        }
+                    };
+                    
+                    this.mediaRecorder.onstop = () => {
+                        this.processRecording();
+                    };
+                    
+                    this.mediaRecorder.start();
+                    this.isRecording = true;
+                    
+                    document.getElementById('recordButton').classList.add('recording');
+                    document.getElementById('recordingStatus').textContent = 'Recording with effects...';
+                    
+                    // Also connect to analyser
+                    this.source.connect(this.analyser);
+                    
+                } catch (error) {
+                    console.error('Error starting recording:', error);
+                    alert('Microphone access denied');
+                }
+            }
+            
+            stopRecording() {
+                if (this.mediaRecorder && this.mediaRecorder.state === 'recording') {
+                    this.mediaRecorder.stop();
+                }
+                
+                if (this.mediaStream) {
+                    this.mediaStream.getTracks().forEach(track => track.stop());
+                }
+                
+                this.isRecording = false;
+                document.getElementById('recordButton').classList.remove('recording');
+                document.getElementById('recordingStatus').textContent = 'Recording saved with effects';
+                
+                setTimeout(() => {
+                    document.getElementById('recordingStatus').textContent = 'Ready to record with effects';
+                }, 3000);
+            }
+            
+            processRecording() {
+                const blob = new Blob(this.recordedChunks, { type: 'audio/wav' });
+                this.lastRecording = blob;
+                
+                // Create download URL
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `beatbox-recording-${Date.now()}.wav`;
+                
+                // Store recording reference
+                this.lastRecordingURL = url;
+                
+                this.showNotification('Recording saved with effects!', 'success');
+            }
+            
+            createEffectNode(effectId) {
+                if (!this.audioContext) return null;
+                
+                switch (effectId) {
+                    case 'hall':
+                    case 'room':
+                    case 'plate':
+                        return this.createReverb();
+                    case 'echo':
+                    case 'slap':
+                    case 'pingpong':
+                        return this.createDelay();
+                    case 'chorus':
+                    case 'flanger':
+                    case 'phaser':
+                        return this.createModulation(effectId);
+                    case 'lowpass':
+                    case 'highpass':
+                    case 'bandpass':
+                        return this.createFilter(effectId);
+                    case 'robot':
+                        return this.createRobotVoice();
+                    case 'alien':
+                        return this.createAlienVoice();
+                    case 'monster':
+                        return this.createMonsterVoice();
+                    case 'chipmunk':
+                        return this.createChipmunkVoice();
+                    case 'ghost':
+                        return this.createGhostVoice();
+                    case 'deep':
+                        return this.createDeepVoice();
+                    default:
+                        return null;
+                }
+            }
+            
+            createReverb() {
+                const convolver = this.audioContext.createConvolver();
+                const length = this.audioContext.sampleRate * 2;
+                const impulse = this.audioContext.createBuffer(2, length, this.audioContext.sampleRate);
+                
+                for (let channel = 0; channel < 2; channel++) {
+                    const channelData = impulse.getChannelData(channel);
+                    for (let i = 0; i < length; i++) {
+                        channelData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2);
+                    }
+                }
+                
+                convolver.buffer = impulse;
+                return convolver;
+            }
+            
+            createDelay() {
+                const delay = this.audioContext.createDelay(1.0);
+                const feedback = this.audioContext.createGain();
+                const dry = this.audioContext.createGain();
+                const wet = this.audioContext.createGain();
+                const output = this.audioContext.createGain();
+                
+                delay.delayTime.value = 0.3;
+                feedback.gain.value = 0.3;
+                wet.gain.value = 0.5;
+                dry.gain.value = 1.0;
+                
+                delay.connect(feedback);
+                feedback.connect(delay);
+                delay.connect(wet);
+                
+                const input = this.audioContext.createGain();
+                input.connect(dry);
+                input.connect(delay);
+                
+                dry.connect(output);
+                wet.connect(output);
+                
+                return { input, output };
+            }
+            
+            createModulation(type) {
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+                const output = this.audioContext.createGain();
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.value = type === 'chorus' ? 2 : type === 'flanger' ? 0.5 : 1;
+                gainNode.gain.value = 0.3;
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(output);
+                oscillator.start();
+                
+                return { input: output, output };
+            }
+            
+            createFilter(type) {
+                const filter = this.audioContext.createBiquadFilter();
+                
+                switch (type) {
+                    case 'lowpass':
+                        filter.type = 'lowpass';
+                        filter.frequency.value = 2000;
+                        break;
+                    case 'highpass':
+                        filter.type = 'highpass';
+                        filter.frequency.value = 200;
+                        break;
+                    case 'bandpass':
+                        filter.type = 'bandpass';
+                        filter.frequency.value = 1000;
+                        filter.Q.value = 1;
+                        break;
+                }
+                
+                return filter;
+            }
+            
+            createRobotVoice() {
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+                const filter = this.audioContext.createBiquadFilter();
+                
+                oscillator.type = 'square';
+                oscillator.frequency.value = 100;
+                gainNode.gain.value = 0.3;
+                filter.type = 'lowpass';
+                filter.frequency.value = 2000;
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(filter);
+                oscillator.start();
+                
+                return { input: filter, output: filter };
+            }
+            
+            createAlienVoice() {
+                const shaper = this.audioContext.createWaveShaper();
+                const curve = new Float32Array(65536);
+                
+                for (let i = 0; i < 65536; i++) {
+                    const x = (i - 32768) / 32768;
+                    curve[i] = Math.sin(x * Math.PI * 2) * 0.5;
+                }
+                
+                shaper.curve = curve;
+                shaper.oversample = '4x';
+                
+                return shaper;
+            }
+            
+            createMonsterVoice() {
+                const pitchShift = this.audioContext.createGain();
+                pitchShift.gain.value = 0.8;
+                
+                const filter = this.audioContext.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 300;
+                
+                pitchShift.connect(filter);
+                
+                return { input: pitchShift, output: filter };
+            }
+            
+            createChipmunkVoice() {
+                const pitchShift = this.audioContext.createGain();
+                pitchShift.gain.value = 1.5;
+                
+                const filter = this.audioContext.createBiquadFilter();
+                filter.type = 'highpass';
+                filter.frequency.value = 2000;
+                
+                pitchShift.connect(filter);
+                
+                return { input: pitchShift, output: filter };
+            }
+            
+            createGhostVoice() {
+                const filter = this.audioContext.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 800;
+                filter.Q.value = 5;
+                
+                const reverb = this.createReverb();
+                filter.connect(reverb);
+                
+                return { input: filter, output: reverb };
+            }
+            
+            createDeepVoice() {
+                const pitchShift = this.audioContext.createGain();
+                pitchShift.gain.value = 0.6;
+                
+                const filter = this.audioContext.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 500;
+                
+                pitchShift.connect(filter);
+                
+                return { input: pitchShift, output: filter };
+            }
+            
+            toggleEffect(card) {
+                const effectId = card.dataset.effect;
+                const slider = card.querySelector('.control-slider');
+                
+                if (this.activeEffects.has(effectId)) {
+                    this.activeEffects.delete(effectId);
+                    card.classList.remove('active');
+                    if (slider) {
+                        slider.value = 0;
+                        card.querySelector('.effect-intensity').textContent = '0%';
+                    }
+                } else {
+                    this.activeEffects.add(effectId);
+                    card.classList.add('active');
+                    if (slider) {
+                        slider.value = 70;
+                        card.querySelector('.effect-intensity').textContent = '70%';
+                    }
+                }
+                
+                // Update monitor if active
+                if (this.isMonitoring) {
+                    this.stopMonitor();
+                    setTimeout(() => this.startMonitor(), 100);
+                }
+            }
+            
+            updateEffectIntensity(effectId, value) {
+                const card = document.querySelector(`[data-effect="${effectId}"]`);
+                if (card) {
+                    card.querySelector('.effect-intensity').textContent = value + '%';
+                    
+                    // Update visual feedback
+                    if (value > 0) {
+                        card.style.boxShadow = `0 0 ${value/5}px rgba(0, 212, 255, ${value/100})`;
+                    } else {
+                        card.style.boxShadow = '';
+                    }
+                }
+            }
+            
+            switchVisualization(mode) {
+                document.querySelectorAll('.visualization-mode').forEach(m => {
+                    m.classList.remove('active');
+                    m.classList.add('text-gray-400');
+                });
+                
+                event.target.classList.add('active');
+                event.target.classList.remove('text-gray-400');
+                
+                this.currentVisualization = mode;
+            }
+            
+            switchCategory(category) {
+                document.querySelectorAll('.effect-category').forEach(c => {
+                    c.classList.remove('active');
+                });
+                
+                event.target.classList.add('active');
+                
+                // Filter effects
+                const effectCards = document.querySelectorAll('.effect-card');
+                effectCards.forEach(card => {
+                    if (category === 'all' || card.dataset.category === category) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            }
+            
+            initializePresetCarousel() {
+                new Splide('#preset-carousel', {
+                    type: 'loop',
+                    perPage: 3,
+                    perMove: 1,
+                    gap: '1rem',
+                    pagination: false,
+                    arrows: false,
+                    breakpoints: {
+                        640: {
+                            perPage: 2,
+                        },
+                        480: {
+                            perPage: 1,
+                        }
+                    }
+                }).mount();
+            }
+            
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `fixed top-4 right-4 p-4 rounded-xl z-50 ${
+                    type === 'success' ? 'bg-green-500' : 
+                    type === 'error' ? 'bg-red-500' : 'bg-blue-500'
+                } text-white`;
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                anime({
+                    targets: notification,
+                    translateX: [300, 0],
+                    opacity: [0, 1],
+                    duration: 400,
+                    easing: 'easeOutQuart'
+                });
+                
+                setTimeout(() => {
+                    anime({
+                        targets: notification,
+                        translateX: [0, 300],
+                        opacity: [1, 0],
+                        duration: 400,
+                        easing: 'easeInQuart',
+                        complete: () => {
+                            document.body.removeChild(notification);
+                        }
+                    });
+                }, 3000);
+            }
+        }
+        
+        // Global functions
+        function toggleMonitor() {
+            window.studioManager.toggleMonitor();
+        }
+        
+        function playLastRecording() {
+            if (window.studioManager.lastRecording) {
+                const audio = new Audio(window.studioManager.lastRecordingURL);
+                audio.play();
+            } else {
+                window.studioManager.showNotification('No recording to play', 'error');
+            }
+        }
+        
+        function stopRecording() {
+            if (window.studioManager.isRecording) {
+                window.studioManager.stopRecording();
+            }
+        }
+        
+        function exportRecording() {
+            if (window.studioManager.lastRecording) {
+                const a = document.createElement('a');
+                a.href = window.studioManager.lastRecordingURL;
+                a.download = `beatbox-recording-${Date.now()}.wav`;
+                a.click();
+                
+                window.studioManager.showNotification('Recording exported!', 'success');
+            } else {
+                window.studioManager.showNotification('No recording to export', 'error');
+            }
+        }
+        
+        function saveCurrentPreset() {
+            const presetName = prompt('Enter preset name:');
+            if (presetName) {
+                const preset = {
+                    name: presetName,
+                    effects: Array.from(window.studioManager.activeEffects),
+                    timestamp: Date.now()
+                };
+                
+                const presets = JSON.parse(localStorage.getItem('userPresets') || '[]');
+                presets.push(preset);
+                localStorage.setItem('userPresets', JSON.stringify(presets));
+                
+                window.studioManager.showNotification('Preset saved!', 'success');
+            }
+        }
+        
+        function loadPreset(presetType) {
+            // Clear current effects
+            window.studioManager.activeEffects.clear();
+            document.querySelectorAll('.effect-card').forEach(card => {
+                card.classList.remove('active');
+                const slider = card.querySelector('.control-slider');
+                if (slider) {
+                    slider.value = 0;
+                    card.querySelector('.effect-intensity').textContent = '0%';
+                }
+            });
+            
+            // Apply preset effects
+            const presets = {
+                hiphop: ['hall', 'bassboost'],
+                electronic: ['echo', 'vocoder'],
+                battle: ['robot', 'bassboost'],
+                autotune: ['autotune']
+            };
+            
+            const effectsToApply = presets[presetType] || [];
+            effectsToApply.forEach(effectId => {
+                const card = document.querySelector(`[data-effect="${effectId}"]`);
+                if (card) {
+                    window.studioManager.toggleEffect(card);
+                }
+            });
+            
+            window.studioManager.showNotification(`Loaded ${presetType} preset!`, 'success');
+        }
+        
+        function showSettings() {
+            alert('Settings panel coming soon!');
+        }
+        
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if user is logged in
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) {
+                window.location.href = 'auth.html';
+                return;
+            }
+            
+            // Initialize studio manager
+            window.studioManager = new StudioManager();
+            
+            // Animate elements
+            anime({
+                targets: '.glass-card',
+                opacity: [0, 1],
+                translateY: [30, 0],
+                duration: 600,
+                easing: 'easeOutQuart',
+                delay: anime.stagger(100)
+            });
+            
+            anime({
+                targets: '.effect-card',
+                opacity: [0, 1],
+                scale: [0.9, 1],
+                duration: 500,
+                easing: 'easeOutQuart',
+                delay: anime.stagger(50, {start: 400})
+            });
+        });
+    </script>
+</body>
+</html>

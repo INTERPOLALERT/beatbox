@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeatBox Pro - Revolutionary Beatboxing Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.0/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.2.4/pixi.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/splitting@1.0.6/dist/splitting.css" rel="stylesheet">
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: #0A0A0A;
+            overflow-x: hidden;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, #0A0A0A 0%, #1A1A2E 50%, #16213E 100%);
+            position: relative;
+        }
+        
+        .frequency-viz {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.3;
+            z-index: 1;
+        }
+        
+        .content-overlay {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .neon-glow {
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .wave-animation {
+            animation: wave 3s ease-in-out infinite;
+        }
+        
+        @keyframes wave {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .record-button {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #EF4444, #DC2626);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .record-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.5);
+        }
+        
+        .record-button.recording {
+            animation: recording-pulse 1s infinite;
+        }
+        
+        @keyframes recording-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            50% { box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); }
+        }
+        
+        .effect-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .effect-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.2);
+        }
+        
+        .story-ring {
+            background: linear-gradient(45deg, #00D4FF, #8B5CF6, #FF6B35);
+            padding: 3px;
+            border-radius: 50%;
+        }
+        
+        .story-inner {
+            background: #0A0A0A;
+            border-radius: 50%;
+            padding: 3px;
+        }
+        
+        .battle-card {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(0, 212, 255, 0.1));
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .dna-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(0, 212, 255, 0.1));
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+        
+        .nav-tab {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-tab.active {
+            color: #00D4FF;
+        }
+        
+        .nav-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 3px;
+            background: #00D4FF;
+            border-radius: 2px;
+        }
+        
+        .floating-record {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+        }
+        
+        .hero-image {
+            background-image: url('resources/hero-beatbox.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, #00D4FF, #8B5CF6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section with Audio Visualization -->
+    <section class="hero-bg min-h-screen flex flex-col relative">
+        <div id="frequency-canvas" class="frequency-viz"></div>
+        
+        <div class="content-overlay flex-1 flex flex-col">
+            <!-- Header -->
+            <header class="px-6 py-4 flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">BB</span>
+                    </div>
+                    <div>
+                        <h1 class="text-white font-bold text-xl">BeatBox Pro</h1>
+                        <p class="text-gray-400 text-sm">Revolutionary Platform</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button class="p-2 rounded-lg glass-card text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5-5-5h5v-12"></path>
+                        </svg>
+                    </button>
+                    <button class="p-2 rounded-lg glass-card text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707"></path>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <div class="flex-1 px-6 py-8">
+                <!-- Hero Text -->
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-white mb-4">
+                        <span class="text-gradient">BeatDNA™</span> Technology
+                    </h2>
+                    <p class="text-gray-300 text-lg mb-8 max-w-md mx-auto">
+                        Revolutionary AI that learns your unique vocal style and generates infinite beatboxing patterns tailored just for you.
+                    </p>
+                    
+                    <!-- BeatDNA Status -->
+                    <div class="dna-card rounded-2xl p-6 mb-8 max-w-sm mx-auto">
+                        <div class="flex items-center justify-center mb-4">
+                            <div class="w-16 h-16 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
+                                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="text-white font-semibold text-lg mb-2">Your BeatDNA™</h3>
+                        <p class="text-gray-400 text-sm mb-4">AI analyzed • 247 patterns generated</p>
+                        <button class="w-full bg-gradient-to-r from-purple-500 to-blue-500 text-white py-3 rounded-xl font-semibold">
+                            Generate New Patterns
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <button class="glass-card rounded-2xl p-6 text-center hover:bg-white hover:bg-opacity-10 transition-all">
+                        <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-blue-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+                            </svg>
+                        </div>
+                        <h4 class="text-white font-semibold mb-1">Practice</h4>
+                        <p class="text-gray-400 text-sm">Daily challenges</p>
+                    </button>
+                    
+                    <button class="glass-card rounded-2xl p-6 text-center hover:bg-white hover:bg-opacity-10 transition-all">
+                        <div class="w-12 h-12 bg-gradient-to-r from-red-500 to-pink-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                            </svg>
+                        </div>
+                        <h4 class="text-white font-semibold mb-1">Battle</h4>
+                        <p class="text-gray-400 text-sm">Join arena</p>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stories Section -->
+    <section class="py-8 px-6">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-white font-bold text-xl">Community Stories</h3>
+            <button class="text-blue-400 text-sm font-medium">View All</button>
+        </div>
+        
+        <div class="flex space-x-4 overflow-x-auto pb-4">
+            <!-- Add Story -->
+            <div class="flex-shrink-0 text-center">
+                <div class="w-16 h-16 rounded-full glass-card flex items-center justify-center mb-2 cursor-pointer hover:bg-white hover:bg-opacity-10 transition-all">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                </div>
+                <p class="text-white text-xs">Your Story</p>
+            </div>
+            
+            <!-- Story Items -->
+            <div class="flex-shrink-0 text-center">
+                <div class="story-ring mb-2">
+                    <div class="story-inner">
+                        <img src="resources/user-avatars/avatar-1.jpg" alt="User" class="w-16 h-16 rounded-full object-cover">
+                    </div>
+                </div>
+                <p class="text-white text-xs">@beatmaster</p>
+            </div>
+            
+            <div class="flex-shrink-0 text-center">
+                <div class="story-ring mb-2">
+                    <div class="story-inner">
+                        <img src="resources/user-avatars/avatar-2.jpg" alt="User" class="w-16 h-16 rounded-full object-cover">
+                    </div>
+                </div>
+                <p class="text-white text-xs">@flowqueen</p>
+            </div>
+            
+            <div class="flex-shrink-0 text-center">
+                <div class="story-ring mb-2">
+                    <div class="story-inner">
+                        <img src="resources/user-avatars/avatar-3.jpg" alt="User" class="w-16 h-16 rounded-full object-cover">
+                    </div>
+                </div>
+                <p class="text-white text-xs">@rhythmking</p>
+            </div>
+            
+            <div class="flex-shrink-0 text-center">
+                <div class="story-ring mb-2">
+                    <div class="story-inner">
+                        <img src="resources/user-avatars/avatar-4.jpg" alt="User" class="w-16 h-16 rounded-full object-cover">
+                    </div>
+                </div>
+                <p class="text-white text-xs">@soundwizard</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Battles -->
+    <section class="py-8 px-6">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-white font-bold text-xl">Live Battles</h3>
+            <div class="flex items-center space-x-2">
+                <div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                <span class="text-red-400 text-sm">Live</span>
+            </div>
+        </div>
+        
+        <div class="space-y-4">
+            <div class="battle-card rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center space-x-3">
+                        <img src="resources/user-avatars/avatar-1.jpg" alt="Battler" class="w-10 h-10 rounded-full object-cover">
+                        <div>
+                            <p class="text-white font-semibold">@beatmaster</p>
+                            <p class="text-gray-400 text-sm">vs @flowqueen</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-white font-bold">2.1K</p>
+                        <p class="text-gray-400 text-sm">watching</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-yellow-400 text-sm">Hip-hop Battle</span>
+                    <button class="bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                        Watch Live
+                    </button>
+                </div>
+            </div>
+            
+            <div class="battle-card rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center space-x-3">
+                        <img src="resources/user-avatars/avatar-3.jpg" alt="Battler" class="w-10 h-10 rounded-full object-cover">
+                        <div>
+                            <p class="text-white font-semibold">@rhythmking</p>
+                            <p class="text-gray-400 text-sm">vs @soundwizard</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-white font-bold">856</p>
+                        <p class="text-gray-400 text-sm">watching</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-purple-400 text-sm">Freestyle Battle</span>
+                    <button class="bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                        Watch Live
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Effects Showcase -->
+    <section class="py-8 px-6">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-white font-bold text-xl">Popular Effects</h3>
+            <button class="text-blue-400 text-sm font-medium" onclick="window.location.href='studio.html'">Open Studio</button>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4">
+            <div class="effect-card glass-card rounded-2xl p-4">
+                <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl mb-3 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                    </svg>
+                </div>
+                <h4 class="text-white font-semibold mb-1">Robot Voice</h4>
+                <p class="text-gray-400 text-sm">Classic robotic effect</p>
+            </div>
+            
+            <div class="effect-card glass-card rounded-2xl p-4">
+                <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-blue-500 rounded-xl mb-3 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <h4 class="text-white font-semibold mb-1">Echo Chamber</h4>
+                <p class="text-gray-400 text-sm">Deep reverb effect</p>
+            </div>
+            
+            <div class="effect-card glass-card rounded-2xl p-4">
+                <div class="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl mb-3 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path>
+                    </svg>
+                </div>
+                <h4 class="text-white font-semibold mb-1">Vocoder</h4>
+                <p class="text-gray-400 text-sm">Electronic harmonizer</p>
+            </div>
+            
+            <div class="effect-card glass-card rounded-2xl p-4">
+                <div class="w-12 h-12 bg-gradient-to-r from-orange-500 to-red-500 rounded-xl mb-3 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4"></path>
+                    </svg>
+                </div>
+                <h4 class="text-white font-semibold mb-1">Bass Boost</h4>
+                <p class="text-gray-400 text-sm">Low frequency enhancer</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Floating Record Button -->
+    <div class="floating-record">
+        <div class="record-button" id="recordBtn">
+            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="flex items-center justify-around py-3">
+            <a href="index.html" class="nav-tab active flex flex-col items-center space-y-1 px-4 py-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                </svg>
+                <span class="text-xs">Home</span>
+            </a>
+            
+            <a href="battle.html" class="nav-tab flex flex-col items-center space-y-1 px-4 py-2 text-gray-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                </svg>
+                <span class="text-xs">Battle</span>
+            </a>
+            
+            <a href="studio.html" class="nav-tab flex flex-col items-center space-y-1 px-4 py-2 text-gray-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span class="text-xs">Studio</span>
+            </a>
+            
+            <a href="community.html" class="nav-tab flex flex-col items-center space-y-1 px-4 py-2 text-gray-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                </svg>
+                <span class="text-xs">Community</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Add bottom padding to account for navigation -->
+    <div class="h-20"></div>
+
+    <script>
+        // Initialize audio visualization
+        let audioContext;
+        let analyser;
+        let dataArray;
+        let canvas;
+        let canvasCtx;
+        
+        // P5.js sketch for frequency visualization
+        function setup() {
+            canvas = createCanvas(windowWidth, windowHeight);
+            canvas.parent('frequency-canvas');
+            canvasCtx = canvas.canvas.getContext('2d');
+            
+            // Initialize audio context
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            analyser = audioContext.createAnalyser();
+            analyser.fftSize = 256;
+            dataArray = new Uint8Array(analyser.frequencyBinCount);
+        }
+        
+        function draw() {
+            clear();
+            
+            // Create frequency visualization
+            if (analyser) {
+                analyser.getByteFrequencyData(dataArray);
+                
+                const barWidth = width / dataArray.length;
+                let x = 0;
+                
+                for (let i = 0; i < dataArray.length; i++) {
+                    const barHeight = (dataArray[i] / 255) * height * 0.5;
+                    
+                    // Create gradient
+                    const gradient = canvasCtx.createLinearGradient(0, height, 0, height - barHeight);
+                    gradient.addColorStop(0, 'rgba(0, 212, 255, 0.8)');
+                    gradient.addColorStop(1, 'rgba(139, 92, 246, 0.8)');
+                    
+                    canvasCtx.fillStyle = gradient;
+                    canvasCtx.fillRect(x, height - barHeight, barWidth - 1, barHeight);
+                    
+                    x += barWidth;
+                }
+            } else {
+                // Fallback visualization
+                const time = millis() * 0.001;
+                for (let i = 0; i < 50; i++) {
+                    const x = (i / 50) * width;
+                    const amplitude = sin(time + i * 0.1) * 50 + 100;
+                    const y = height / 2 + sin(time + i * 0.2) * amplitude;
+                    
+                    fill(0, 212, 255, 100);
+                    noStroke();
+                    ellipse(x, y, 3, 3);
+                }
+            }
+        }
+        
+        function windowResized() {
+            resizeCanvas(windowWidth, windowHeight);
+        }
+        
+        // Record button functionality
+        const recordBtn = document.getElementById('recordBtn');
+        let isRecording = false;
+        
+        recordBtn.addEventListener('click', function() {
+            isRecording = !isRecording;
+            
+            if (isRecording) {
+                recordBtn.classList.add('recording');
+                // Request microphone access
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(stream => {
+                        const source = audioContext.createMediaStreamSource(stream);
+                        source.connect(analyser);
+                    })
+                    .catch(err => {
+                        console.log('Microphone access denied:', err);
+                        isRecording = false;
+                        recordBtn.classList.remove('recording');
+                    });
+            } else {
+                recordBtn.classList.remove('recording');
+            }
+        });
+        
+        // Scroll reveal animation
+        function revealOnScroll() {
+            const reveals = document.querySelectorAll('.scroll-reveal');
+            
+            reveals.forEach(element => {
+                const windowHeight = window.innerHeight;
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < windowHeight - elementVisible) {
+                    element.classList.add('revealed');
+                }
+            });
+        }
+        
+        window.addEventListener('scroll', revealOnScroll);
+        
+        // Initialize animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate hero elements
+            anime({
+                targets: '.hero-bg h2',
+                opacity: [0, 1],
+                translateY: [30, 0],
+                duration: 1000,
+                easing: 'easeOutQuart',
+                delay: 500
+            });
+            
+            anime({
+                targets: '.hero-bg p',
+                opacity: [0, 1],
+                translateY: [20, 0],
+                duration: 800,
+                easing: 'easeOutQuart',
+                delay: 800
+            });
+            
+            anime({
+                targets: '.dna-card',
+                opacity: [0, 1],
+                scale: [0.9, 1],
+                duration: 1000,
+                easing: 'easeOutQuart',
+                delay: 1200
+            });
+            
+            // Animate quick actions
+            anime({
+                targets: '.glass-card',
+                opacity: [0, 1],
+                translateY: [20, 0],
+                duration: 600,
+                easing: 'easeOutQuart',
+                delay: anime.stagger(100, {start: 1500})
+            });
+            
+            // Initialize scroll reveal
+            revealOnScroll();
+        });
+        
+        // Navigation functionality
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function(e) {
+                if (this.href && this.href !== window.location.href) {
+                    // Add page transition animation
+                    e.preventDefault();
+                    
+                    anime({
+                        targets: 'body',
+                        opacity: [1, 0],
+                        duration: 300,
+                        easing: 'easeInQuart',
+                        complete: () => {
+                            window.location.href = this.href;
+                        }
+                    });
+                }
+            });
+        });
+        
+        // Effect cards hover animation
+        document.querySelectorAll('.effect-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                anime({
+                    targets: this,
+                    scale: 1.05,
+                    duration: 300,
+                    easing: 'easeOutQuart'
+                });
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                anime({
+                    targets: this,
+                    scale: 1,
+                    duration: 300,
+                    easing: 'easeOutQuart'
+                });
+            });
+        });
+    </script>
+</body>
+</html>

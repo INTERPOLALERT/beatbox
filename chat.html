@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeatBox Pro - Chat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: #0A0A0A;
+            overflow-x: hidden;
+            padding-bottom: 80px;
+        }
+        
+        .chat-header {
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .chat-container {
+            height: calc(100vh - 140px);
+            overflow-y: auto;
+            padding: 16px;
+        }
+        
+        .message-bubble {
+            max-width: 85%;
+            word-wrap: break-word;
+            margin-bottom: 8px;
+            position: relative;
+        }
+        
+        .message-bubble.own {
+            background: linear-gradient(135deg, #00D4FF, #8B5CF6);
+            color: white;
+            margin-left: auto;
+            border-radius: 18px 18px 4px 18px;
+        }
+        
+        .message-bubble.other {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 18px 18px 18px 4px;
+        }
+        
+        .message-text {
+            padding: 12px 16px;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+        
+        .message-time {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+        
+        .voice-message {
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 18px;
+            padding: 12px;
+        }
+        
+        .voice-message-play {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8B5CF6, #00D4FF);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .voice-message-play:hover {
+            transform: scale(1.1);
+        }
+        
+        .voice-message-play.playing {
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .message-input-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 12px 16px;
+            z-index: 1000;
+        }
+        
+        .message-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 24px;
+            padding: 12px 16px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .message-input:focus {
+            border-color: #00D4FF;
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+            outline: none;
+        }
+        
+        .send-button {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00D4FF, #8B5CF6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-left: 8px;
+        }
+        
+        .send-button:hover {
+            transform: scale(1.1);
+        }
+        
+        .send-button.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .voice-record-button {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 8px;
+        }
+        
+        .voice-record-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .voice-record-button.recording {
+            background: #EF4444;
+            animation: recording-pulse 1s infinite;
+        }
+        
+        @keyframes recording-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        }
+        
+        .online-indicator {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 10px;
+            height: 10px;
+            background: #10B981;
+            border: 2px solid #0A0A0A;
+            border-radius: 50%;
+        }
+        
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            space-x: 2px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            margin-bottom: 8px;
+        }
+        
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #9CA3AF;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        .bottom-nav {
+            display: none; /* Hidden in chat view */
+        }
+        
+        .chat-status {
+            font-size: 13px;
+            color: #9CA3AF;
+        }
+        
+        .user-avatar {
+            position: relative;
+        }
+        
+        .back-button {
+            transition: all 0.3s ease;
+        }
+        
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Chat Header -->
+    <header class="chat-header px-4 py-3">
+        <div class="flex items-center space-x-3">
+            <button class="back-button p-2 rounded-lg text-white" onclick="goBack()">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+            </button>
+            
+            <div class="user-avatar">
+                <img id="chatAvatar" src="resources/user-avatars/avatar-1.jpg" alt="User" class="w-10 h-10 rounded-full object-cover">
+                <div id="chatOnlineIndicator" class="online-indicator"></div>
+            </div>
+            
+            <div class="flex-1">
+                <h3 id="chatDisplayName" class="text-white font-semibold">Loading...</h3>
+                <p id="chatStatus" class="chat-status">Online now</p>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+                <button class="p-2 rounded-lg text-white hover:bg-white hover:bg-opacity-10 transition-all" onclick="startVoiceCall()">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                    </svg>
+                </button>
+                <button class="p-2 rounded-lg text-white hover:bg-white hover:bg-opacity-10 transition-all" onclick="showChatInfo()">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Chat Messages -->
+    <div class="chat-container" id="chatContainer">
+        <!-- Messages will be loaded here -->
+    </div>
+
+    <!-- Typing Indicator -->
+    <div id="typingIndicator" class="px-4 hidden">
+        <div class="typing-indicator">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <span class="text-xs text-gray-400 ml-2">typing...</span>
+        </div>
+    </div>
+
+    <!-- Message Input -->
+    <div class="message-input-container">
+        <div class="flex items-center">
+            <div class="voice-record-button" id="voiceRecordButton" onclick="toggleVoiceRecording()">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                </svg>
+            </div>
+            
+            <div class="flex-1">
+                <input type="text" id="messageInput" class="message-input w-full" placeholder="Type a message..." maxlength="1000">
+            </div>
+            
+            <div class="send-button disabled" id="sendButton" onclick="sendMessage()">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Chat Manager
+        class ChatManager {
+            constructor() {
+                this.currentUser = this.loadCurrentUser();
+                this.currentChat = this.loadCurrentChat();
+                this.messages = this.loadMessages();
+                this.isRecording = false;
+                this.init();
+            }
+
+            loadCurrentUser() {
+                const user = localStorage.getItem('currentUser');
+                return user ? JSON.parse(user) : null;
+            }
+
+            loadCurrentChat() {
+                const chatId = localStorage.getItem('currentChat');
+                if (!chatId) {
+                    window.location.href = 'main.html';
+                    return null;
+                }
+
+                // Load chat details from stored chats
+                const chats = JSON.parse(localStorage.getItem('userChats') || '[]');
+                return chats.find(chat => chat.id === chatId) || null;
+            }
+
+            loadMessages() {
+                const chatId = this.currentChat?.id;
+                if (!chatId) return [];
+
+                const saved = localStorage.getItem(`chatMessages_${chatId}`);
+                return saved ? JSON.parse(saved) : this.generateDefaultMessages();
+            }
+
+            generateDefaultMessages() {
+                const chatId = this.currentChat?.id;
+                if (!chatId) return [];
+
+                const defaultMessages = {
+                    'chat1': [
+                        {
+                            id: 'msg1',
+                            text: 'Hey! Want to battle later? 🔥',
+                            sender: 'other',
+                            timestamp: new Date(Date.now() - 120000).toISOString(),
+                            type: 'text'
+                        },
+                        {
+                            id: 'msg2',
+                            text: 'Sure! What time works for you?',
+                            sender: 'own',
+                            timestamp: new Date(Date.now() - 60000).toISOString(),
+                            type: 'text'
+                        },
+                        {
+                            id: 'msg3',
+                            text: 'How about in 30 minutes?',
+                            sender: 'other',
+                            timestamp: new Date(Date.now() - 30000).toISOString(),
+                            type: 'text'
+                        },
+                        {
+                            id: 'msg4',
+                            text: 'Perfect! I will practice my new beat pattern until then. Check this out:',
+                            sender: 'own',
+                            timestamp: new Date(Date.now() - 15000).toISOString(),
+                            type: 'text'
+                        },
+                        {
+                            id: 'msg5',
+                            audioUrl: 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT',
+                            sender: 'own',
+                            timestamp: new Date(Date.now() - 10000).toISOString(),
+                            type: 'voice',
+                            duration: '0:15'
+                        }
+                    ],
+                    'chat2': [
+                        {
+                            id: 'msg1',
+                            text: 'That beat was amazing! 😍',
+                            sender: 'other',
+                            timestamp: new Date(Date.now() - 3600000).toISOString(),
+                            type: 'text'
+                        },
+                        {
+                            id: 'msg2',
+                            text: 'Thanks! I have been practicing that pattern for weeks',
+                            sender: 'own',
+                            timestamp: new Date(Date.now() - 3500000).toISOString(),
+                            type: 'text'
+                        }
+                    ]
+                };
+
+                const messages = defaultMessages[chatId] || [];
+                localStorage.setItem(`chatMessages_${chatId}`, JSON.stringify(messages));
+                return messages;
+            }
+
+            init() {
+                if (!this.currentUser || !this.currentChat) {
+                    window.location.href = 'main.html';
+                    return;
+                }
+
+                this.loadChatHeader();
+                this.renderMessages();
+                this.setupEventListeners();
+                this.scrollToBottom();
+            }
+
+            loadChatHeader() {
+                document.getElementById('chatDisplayName').textContent = this.currentChat.displayName;
+                document.getElementById('chatAvatar').src = this.currentChat.avatar;
+                document.getElementById('chatStatus').textContent = this.currentChat.status;
+                
+                if (this.currentChat.isOnline) {
+                    document.getElementById('chatOnlineIndicator').style.display = 'block';
+                } else {
+                    document.getElementById('chatOnlineIndicator').style.display = 'none';
+                }
+            }
+
+            renderMessages() {
+                const container = document.getElementById('chatContainer');
+                
+                const messagesHTML = this.messages.map(message => {
+                    if (message.type === 'voice') {
+                        return this.renderVoiceMessage(message);
+                    } else {
+                        return this.renderTextMessage(message);
+                    }
+                }).join('');
+
+                container.innerHTML = messagesHTML;
+            }
+
+            renderTextMessage(message) {
+                const isOwn = message.sender === 'own';
+                const time = this.formatTime(message.timestamp);
+                
+                return `
+                    <div class="message-bubble ${isOwn ? 'own' : 'other'}">
+                        <div class="message-text">${this.escapeHtml(message.text)}</div>
+                        <div class="message-time text-right">${time}</div>
+                    </div>
+                `;
+            }
+
+            renderVoiceMessage(message) {
+                const isOwn = message.sender === 'own';
+                const time = this.formatTime(message.timestamp);
+                
+                return `
+                    <div class="message-bubble ${isOwn ? 'own' : 'other'}">
+                        <div class="voice-message">
+                            <div class="flex items-center space-x-3">
+                                <div class="voice-message-play" onclick="playVoiceMessage('${message.id}')">
+                                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293H15"></path>
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-2 mb-1">
+                                        <div class="w-16 h-1 bg-gray-600 rounded-full overflow-hidden">
+                                            <div class="w-3/4 h-full bg-gradient-to-r from-purple-500 to-blue-500 rounded-full"></div>
+                                        </div>
+                                        <span class="text-gray-300 text-xs">${message.duration}</span>
+                                    </div>
+                                    <p class="text-gray-300 text-xs">Voice message</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="message-time text-right">${time}</div>
+                    </div>
+                `;
+            }
+
+            setupEventListeners() {
+                const messageInput = document.getElementById('messageInput');
+                const sendButton = document.getElementById('sendButton');
+
+                // Message input handling
+                messageInput.addEventListener('input', () => {
+                    if (messageInput.value.trim()) {
+                        sendButton.classList.remove('disabled');
+                    } else {
+                        sendButton.classList.add('disabled');
+                    }
+                });
+
+                messageInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.sendMessage();
+                    }
+                });
+
+                // Typing indicator
+                let typingTimeout;
+                messageInput.addEventListener('input', () => {
+                    this.showTypingIndicator();
+                    clearTimeout(typingTimeout);
+                    typingTimeout = setTimeout(() => {
+                        this.hideTypingIndicator();
+                    }, 1000);
+                });
+            }
+
+            sendMessage() {
+                const messageInput = document.getElementById('messageInput');
+                const text = messageInput.value.trim();
+                
+                if (!text) return;
+
+                const message = {
+                    id: this.generateUUID(),
+                    text: text,
+                    sender: 'own',
+                    timestamp: new Date().toISOString(),
+                    type: 'text'
+                };
+
+                this.messages.push(message);
+                this.saveMessages();
+                this.renderMessages();
+                this.scrollToBottom();
+
+                messageInput.value = '';
+                document.getElementById('sendButton').classList.add('disabled');
+
+                // Simulate response
+                setTimeout(() => {
+                    this.simulateResponse();
+                }, 1000 + Math.random() * 2000);
+            }
+
+            simulateResponse() {
+                const responses = [
+                    'Sounds great! 🔥',
+                    'I am ready when you are! 💪',
+                    'Let me practice a bit more first 😅',
+                    'That beat pattern is sick! 🎵',
+                    'Can you teach me that technique? 🤔',
+                    'Battle me if you dare! ⚔️',
+                    'I have been working on something new 👀'
+                ];
+
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                
+                const message = {
+                    id: this.generateUUID(),
+                    text: randomResponse,
+                    sender: 'other',
+                    timestamp: new Date().toISOString(),
+                    type: 'text'
+                };
+
+                this.messages.push(message);
+                this.saveMessages();
+                this.renderMessages();
+                this.scrollToBottom();
+            }
+
+            showTypingIndicator() {
+                document.getElementById('typingIndicator').classList.remove('hidden');
+            }
+
+            hideTypingIndicator() {
+                document.getElementById('typingIndicator').classList.add('hidden');
+            }
+
+            scrollToBottom() {
+                const container = document.getElementById('chatContainer');
+                container.scrollTop = container.scrollHeight;
+            }
+
+            formatTime(timestamp) {
+                const date = new Date(timestamp);
+                const now = new Date();
+                const diff = now - date;
+                
+                if (diff < 60000) return 'now';
+                if (diff < 3600000) return `${Math.floor(diff / 60000)}m`;
+                if (diff < 86400000) return `${Math.floor(diff / 3600000)}h`;
+                return date.toLocaleDateString();
+            }
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            generateUUID() {
+                return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                    const r = Math.random() * 16 | 0;
+                    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                    return v.toString(16);
+                });
+            }
+
+            saveMessages() {
+                const chatId = this.currentChat.id;
+                localStorage.setItem(`chatMessages_${chatId}`, JSON.stringify(this.messages));
+            }
+        }
+
+        // Global functions
+        function goBack() {
+            window.history.back();
+        }
+
+        function sendMessage() {
+            window.chatManager.sendMessage();
+        }
+
+        function playVoiceMessage(messageId) {
+            const playButton = document.querySelector(`[onclick="playVoiceMessage('${messageId}')"]`);
+            
+            // Simulate voice message playback
+            playButton.classList.add('playing');
+            playButton.innerHTML = `
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            `;
+            
+            setTimeout(() => {
+                playButton.classList.remove('playing');
+                playButton.innerHTML = `
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293H15"></path>
+                    </svg>
+                `;
+            }, 3000);
+        }
+
+        function toggleVoiceRecording() {
+            const button = document.getElementById('voiceRecordButton');
+            
+            if (window.chatManager.isRecording) {
+                // Stop recording
+                button.classList.remove('recording');
+                window.chatManager.isRecording = false;
+                
+                // Simulate sending voice message
+                setTimeout(() => {
+                    const message = {
+                        id: window.chatManager.generateUUID(),
+                        audioUrl: 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT',
+                        sender: 'own',
+                        timestamp: new Date().toISOString(),
+                        type: 'voice',
+                        duration: '0:08'
+                    };
+                    
+                    window.chatManager.messages.push(message);
+                    window.chatManager.saveMessages();
+                    window.chatManager.renderMessages();
+                    window.chatManager.scrollToBottom();
+                }, 500);
+            } else {
+                // Start recording
+                button.classList.add('recording');
+                window.chatManager.isRecording = true;
+                
+                // Auto-stop after 30 seconds
+                setTimeout(() => {
+                    if (window.chatManager.isRecording) {
+                        toggleVoiceRecording();
+                    }
+                }, 30000);
+            }
+        }
+
+        function startVoiceCall() {
+            alert('Voice call feature coming soon!');
+        }
+
+        function showChatInfo() {
+            alert('Chat info feature coming soon!');
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if user is logged in
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) {
+                window.location.href = 'auth.html';
+                return;
+            }
+
+            // Initialize chat manager
+            window.chatManager = new ChatManager();
+
+            // Animate messages
+            setTimeout(() => {
+                anime({
+                    targets: '.message-bubble',
+                    opacity: [0, 1],
+                    translateY: [20, 0],
+                    duration: 400,
+                    easing: 'easeOutQuart',
+                    delay: anime.stagger(100)
+                });
+            }, 100);
+        });
+    </script>
+</body>
+</html>

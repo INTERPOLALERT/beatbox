@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeatBox Pro - Messages</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.0/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: #0A0A0A;
+            overflow-x: hidden;
+            padding-bottom: 80px;
+        }
+        
+        .app-header {
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .chat-list {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        
+        .chat-item {
+            background: transparent;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .chat-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .chat-item.active {
+            background: rgba(0, 212, 255, 0.1);
+            border-left: 4px solid #00D4FF;
+        }
+        
+        .unread-badge {
+            background: linear-gradient(135deg, #00D4FF, #8B5CF6);
+            color: white;
+            font-size: 12px;
+            min-width: 20px;
+            height: 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .online-indicator {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 12px;
+            height: 12px;
+            background: #10B981;
+            border: 2px solid #0A0A0A;
+            border-radius: 50%;
+        }
+        
+        .message-time {
+            color: #6B7280;
+            font-size: 12px;
+        }
+        
+        .last-message {
+            color: #9CA3AF;
+            font-size: 14px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .floating-add {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .add-button {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00D4FF, #8B5CF6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 212, 255, 0.3);
+        }
+        
+        .add-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(0, 212, 255, 0.4);
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+        }
+        
+        .nav-tab {
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .nav-tab.active {
+            color: #00D4FF;
+        }
+        
+        .nav-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 3px;
+            background: #00D4FF;
+            border-radius: 2px;
+        }
+        
+        .user-profile {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(139, 92, 246, 0.1));
+            border: 1px solid rgba(0, 212, 255, 0.2);
+        }
+        
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-online {
+            background: #10B981;
+        }
+        
+        .status-away {
+            background: #F59E0B;
+        }
+        
+        .status-offline {
+            background: #6B7280;
+        }
+        
+        .search-bar {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .search-bar:focus {
+            border-color: #00D4FF;
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+            outline: none;
+        }
+        
+        .story-ring {
+            background: linear-gradient(45deg, #00D4FF, #8B5CF6, #FF6B35);
+            padding: 2px;
+            border-radius: 50%;
+        }
+        
+        .story-inner {
+            background: #0A0A0A;
+            border-radius: 50%;
+            padding: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- App Header -->
+    <header class="app-header px-4 py-3">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
+                    <span class="text-white font-bold text-lg">BB</span>
+                </div>
+                <div>
+                    <h1 class="text-white font-bold text-lg">BeatBox Pro</h1>
+                    <p class="text-gray-400 text-xs">Messages</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <button class="p-2 rounded-lg glass-card text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </button>
+                <button class="p-2 rounded-lg glass-card text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5-5-5h5v-12"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- User Profile Section -->
+    <div class="px-4 py-4">
+        <div class="user-profile rounded-2xl p-4 mb-4">
+            <div class="flex items-center space-x-3">
+                <div class="user-avatar relative">
+                    <img id="userAvatar" src="resources/user-avatars/avatar-1.jpg" alt="User" class="w-12 h-12 rounded-full object-cover">
+                    <div class="online-indicator"></div>
+                </div>
+                <div class="flex-1">
+                    <h3 id="userDisplayName" class="text-white font-semibold">Loading...</h3>
+                    <p class="text-gray-400 text-sm">Online now</p>
+                </div>
+                <button onclick="window.location.href='studio.html'" class="p-2 rounded-lg glass-card text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stories Section -->
+    <div class="px-4 mb-4">
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-white font-semibold">Stories</h3>
+            <button onclick="createStory()" class="text-blue-400 text-sm font-medium">Add Story</button>
+        </div>
+        
+        <div class="flex space-x-4 overflow-x-auto pb-2" id="storiesContainer">
+            <!-- Stories will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Chat List -->
+    <div class="chat-list">
+        <div class="px-4 py-2">
+            <input type="text" id="searchChats" class="search-bar w-full px-4 py-2 rounded-xl text-sm" placeholder="Search chats...">
+        </div>
+        
+        <div id="chatListContainer">
+            <!-- Chat items will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Floating Add Button -->
+    <div class="floating-add">
+        <div class="add-button" onclick="startNewChat()">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="flex items-center justify-around py-3">
+            <div class="nav-tab active flex flex-col items-center space-y-1 px-4 py-2" onclick="switchTab('messages')">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                </svg>
+                <span class="text-xs">Messages</span>
+            </div>
+            
+            <div class="nav-tab flex flex-col items-center space-y-1 px-4 py-2 text-gray-400" onclick="switchTab('battle')">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                </svg>
+                <span class="text-xs">Battle</span>
+            </div>
+            
+            <div class="nav-tab flex flex-col items-center space-y-1 px-4 py-2 text-gray-400" onclick="switchTab('studio')">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span class="text-xs">Studio</span>
+            </div>
+            
+            <div class="nav-tab flex flex-col items-center space-y-1 px-4 py-2 text-gray-400" onclick="switchTab('community')">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                </svg>
+                <span class="text-xs">Community</span>
+            </div>
+        </div>
+    </nav>
+
+    <script>
+        // User and chat management
+        class ChatManager {
+            constructor() {
+                this.currentUser = this.loadCurrentUser();
+                this.chats = this.loadChats();
+                this.stories = this.loadStories();
+                this.init();
+            }
+
+            loadCurrentUser() {
+                const user = localStorage.getItem('currentUser');
+                return user ? JSON.parse(user) : null;
+            }
+
+            loadChats() {
+                const saved = localStorage.getItem('userChats');
+                return saved ? JSON.parse(saved) : this.generateDefaultChats();
+            }
+
+            loadStories() {
+                const saved = localStorage.getItem('userStories');
+                return saved ? JSON.parse(saved) : this.generateDefaultStories();
+            }
+
+            generateDefaultChats() {
+                const defaultChats = [
+                    {
+                        id: 'chat1',
+                        username: '@beatmaster',
+                        displayName: 'Beat Master',
+                        avatar: 'resources/user-avatars/avatar-1.jpg',
+                        lastMessage: 'Want to battle later? 🔥',
+                        lastMessageTime: '2m',
+                        unreadCount: 2,
+                        isOnline: true,
+                        status: 'Online now'
+                    },
+                    {
+                        id: 'chat2',
+                        username: '@flowqueen',
+                        displayName: 'Flow Queen',
+                        avatar: 'resources/user-avatars/avatar-2.jpg',
+                        lastMessage: 'That beat was amazing! 😍',
+                        lastMessageTime: '1h',
+                        unreadCount: 0,
+                        isOnline: false,
+                        status: 'Last seen 1h ago'
+                    },
+                    {
+                        id: 'chat3',
+                        username: '@rhythmking',
+                        displayName: 'Rhythm King',
+                        avatar: 'resources/user-avatars/avatar-3.jpg',
+                        lastMessage: 'Check out my new pattern',
+                        lastMessageTime: '3h',
+                        unreadCount: 1,
+                        isOnline: true,
+                        status: 'Online now'
+                    },
+                    {
+                        id: 'chat4',
+                        username: '@soundwizard',
+                        displayName: 'Sound Wizard',
+                        avatar: 'resources/user-avatars/avatar-4.jpg',
+                        lastMessage: 'Love the effects you used!',
+                        lastMessageTime: '5h',
+                        unreadCount: 0,
+                        isOnline: false,
+                        status: 'Last seen 5h ago'
+                    },
+                    {
+                        id: 'chat5',
+                        username: '@beatboxpro',
+                        displayName: 'BeatBox Pro Team',
+                        avatar: 'resources/user-avatars/avatar-5.jpg',
+                        lastMessage: 'Welcome to BeatBox Pro! 🎉',
+                        lastMessageTime: '1d',
+                        unreadCount: 0,
+                        isOnline: true,
+                        status: 'Online now'
+                    }
+                ];
+                localStorage.setItem('userChats', JSON.stringify(defaultChats));
+                return defaultChats;
+            }
+
+            generateDefaultStories() {
+                const defaultStories = [
+                    {
+                        id: 'story1',
+                        username: '@beatmaster',
+                        avatar: 'resources/user-avatars/avatar-1.jpg',
+                        timestamp: '2h',
+                        viewed: false
+                    },
+                    {
+                        id: 'story2',
+                        username: '@flowqueen',
+                        avatar: 'resources/user-avatars/avatar-2.jpg',
+                        timestamp: '4h',
+                        viewed: false
+                    },
+                    {
+                        id: 'story3',
+                        username: '@rhythmking',
+                        avatar: 'resources/user-avatars/avatar-3.jpg',
+                        timestamp: '6h',
+                        viewed: true
+                    },
+                    {
+                        id: 'story4',
+                        username: '@soundwizard',
+                        avatar: 'resources/user-avatars/avatar-4.jpg',
+                        timestamp: '8h',
+                        viewed: false
+                    }
+                ];
+                localStorage.setItem('userStories', JSON.stringify(defaultStories));
+                return defaultStories;
+            }
+
+            init() {
+                this.loadUserProfile();
+                this.renderStories();
+                this.renderChatList();
+                this.setupEventListeners();
+            }
+
+            loadUserProfile() {
+                if (this.currentUser) {
+                    document.getElementById('userDisplayName').textContent = this.currentUser.profile.displayName;
+                    document.getElementById('userAvatar').src = this.currentUser.profile.avatar;
+                }
+            }
+
+            renderStories() {
+                const container = document.getElementById('storiesContainer');
+                
+                // Add user's own story
+                const ownStory = `
+                    <div class="flex-shrink-0 text-center cursor-pointer" onclick="createStory()">
+                        <div class="w-14 h-14 rounded-full glass-card flex items-center justify-center mb-1">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                        </div>
+                        <p class="text-white text-xs">Your Story</p>
+                    </div>
+                `;
+
+                const storiesHTML = this.stories.map(story => `
+                    <div class="flex-shrink-0 text-center cursor-pointer story-item" data-story="${story.id}">
+                        <div class="story-ring mb-1">
+                            <div class="story-inner">
+                                <img src="${story.avatar}" alt="${story.username}" class="w-14 h-14 rounded-full object-cover">
+                            </div>
+                        </div>
+                        <p class="text-white text-xs">${story.username}</p>
+                    </div>
+                `).join('');
+
+                container.innerHTML = ownStory + storiesHTML;
+            }
+
+            renderChatList() {
+                const container = document.getElementById('chatListContainer');
+                
+                const chatsHTML = this.chats.map(chat => `
+                    <div class="chat-item p-4 cursor-pointer" data-chat="${chat.id}" onclick="openChat('${chat.id}')">
+                        <div class="flex items-center space-x-3">
+                            <div class="user-avatar relative">
+                                <img src="${chat.avatar}" alt="${chat.displayName}" class="w-12 h-12 rounded-full object-cover">
+                                ${chat.isOnline ? '<div class="online-indicator"></div>' : ''}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between mb-1">
+                                    <h4 class="text-white font-semibold truncate">${chat.displayName}</h4>
+                                    <span class="message-time">${chat.lastMessageTime}</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <p class="last-message">${chat.lastMessage}</p>
+                                    ${chat.unreadCount > 0 ? `
+                                        <div class="unread-badge">${chat.unreadCount}</div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                container.innerHTML = chatsHTML;
+            }
+
+            setupEventListeners() {
+                // Search functionality
+                document.getElementById('searchChats').addEventListener('input', (e) => {
+                    this.searchChats(e.target.value);
+                });
+
+                // Story click handlers
+                document.querySelectorAll('.story-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        const storyId = item.getAttribute('data-story');
+                        this.viewStory(storyId);
+                    });
+                });
+            }
+
+            searchChats(query) {
+                const filteredChats = this.chats.filter(chat => 
+                    chat.displayName.toLowerCase().includes(query.toLowerCase()) ||
+                    chat.username.toLowerCase().includes(query.toLowerCase()) ||
+                    chat.lastMessage.toLowerCase().includes(query.toLowerCase())
+                );
+
+                // Re-render with filtered results
+                const container = document.getElementById('chatListContainer');
+                const chatsHTML = filteredChats.map(chat => `
+                    <div class="chat-item p-4 cursor-pointer" data-chat="${chat.id}" onclick="openChat('${chat.id}')">
+                        <div class="flex items-center space-x-3">
+                            <div class="user-avatar relative">
+                                <img src="${chat.avatar}" alt="${chat.displayName}" class="w-12 h-12 rounded-full object-cover">
+                                ${chat.isOnline ? '<div class="online-indicator"></div>' : ''}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between mb-1">
+                                    <h4 class="text-white font-semibold truncate">${chat.displayName}</h4>
+                                    <span class="message-time">${chat.lastMessageTime}</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <p class="last-message">${chat.lastMessage}</p>
+                                    ${chat.unreadCount > 0 ? `
+                                        <div class="unread-badge">${chat.unreadCount}</div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                container.innerHTML = chatsHTML;
+            }
+
+            viewStory(storyId) {
+                const story = this.stories.find(s => s.id === storyId);
+                if (story) {
+                    // Mark as viewed
+                    story.viewed = true;
+                    localStorage.setItem('userStories', JSON.stringify(this.stories));
+                    
+                    // Show story viewer (simplified)
+                    alert(`Viewing ${story.username}'s story\nPosted ${story.timestamp} ago`);
+                }
+            }
+
+            updateChat(chatId, message) {
+                const chat = this.chats.find(c => c.id === chatId);
+                if (chat) {
+                    chat.lastMessage = message;
+                    chat.lastMessageTime = 'now';
+                    chat.unreadCount = 0;
+                    
+                    // Move to top
+                    const index = this.chats.indexOf(chat);
+                    this.chats.splice(index, 1);
+                    this.chats.unshift(chat);
+                    
+                    localStorage.setItem('userChats', JSON.stringify(this.chats));
+                    this.renderChatList();
+                }
+            }
+        }
+
+        // Global functions
+        function switchTab(tab) {
+            const routes = {
+                'messages': 'main.html',
+                'battle': 'battle.html',
+                'studio': 'studio.html',
+                'community': 'community.html'
+            };
+            
+            if (routes[tab]) {
+                window.location.href = routes[tab];
+            }
+        }
+
+        function openChat(chatId) {
+            // Store current chat and navigate to chat detail
+            localStorage.setItem('currentChat', chatId);
+            window.location.href = 'chat.html';
+        }
+
+        function startNewChat() {
+            // Show new chat modal or navigate to new chat screen
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-gray-900 rounded-2xl p-6 w-full max-w-md">
+                    <h3 class="text-white font-bold text-xl mb-4">Start New Chat</h3>
+                    <input type="text" class="search-bar w-full px-4 py-3 rounded-xl mb-4" placeholder="Enter username...">
+                    <div class="flex space-x-3">
+                        <button class="flex-1 bg-gradient-to-r from-purple-500 to-blue-500 text-white py-3 rounded-xl font-semibold" onclick="searchUser()">
+                            Search
+                        </button>
+                        <button class="flex-1 bg-gray-700 text-white py-3 rounded-xl font-semibold" onclick="closeModal()">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Animate modal
+            anime({
+                targets: modal,
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+
+            window.closeModal = () => {
+                anime({
+                    targets: modal,
+                    opacity: [1, 0],
+                    duration: 300,
+                    easing: 'easeInQuart',
+                    complete: () => document.body.removeChild(modal)
+                });
+            };
+        }
+
+        function createStory() {
+            // Create story functionality
+            const options = [
+                { name: 'Record Video', icon: '🎥', action: 'recordVideo' },
+                { name: 'Take Photo', icon: '📸', action: 'takePhoto' },
+                { name: 'Upload Media', icon: '📁', action: 'uploadMedia' },
+                { name: 'Text Story', icon: '📝', action: 'textStory' }
+            ];
+
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-gray-900 rounded-2xl p-6 w-full max-w-sm">
+                    <h3 class="text-white font-bold text-xl mb-4 text-center">Create Story</h3>
+                    <div class="space-y-3 mb-6">
+                        ${options.map(option => `
+                            <button class="w-full bg-gray-800 hover:bg-gray-700 rounded-xl p-4 flex items-center space-x-3 transition-all" onclick="${option.action}()">
+                                <span class="text-2xl">${option.icon}</span>
+                                <span class="text-white font-medium">${option.name}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <button class="w-full bg-gray-700 text-white py-3 rounded-xl font-semibold" onclick="closeStoryModal()">
+                        Cancel
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            anime({
+                targets: modal,
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+
+            window.closeStoryModal = () => {
+                anime({
+                    targets: modal,
+                    opacity: [1, 0],
+                    duration: 300,
+                    easing: 'easeInQuart',
+                    complete: () => document.body.removeChild(modal)
+                });
+            };
+
+            // Story creation actions
+            window.recordVideo = () => {
+                alert('Video recording feature coming soon!');
+                closeStoryModal();
+            };
+            window.takePhoto = () => {
+                alert('Photo capture feature coming soon!');
+                closeStoryModal();
+            };
+            window.uploadMedia = () => {
+                alert('Media upload feature coming soon!');
+                closeStoryModal();
+            };
+            window.textStory = () => {
+                alert('Text story feature coming soon!');
+                closeStoryModal();
+            };
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if user is logged in
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) {
+                window.location.href = 'auth.html';
+                return;
+            }
+
+            // Initialize chat manager
+            window.chatManager = new ChatManager();
+
+            // Animate elements
+            anime({
+                targets: '.user-profile',
+                opacity: [0, 1],
+                translateY: [20, 0],
+                duration: 600,
+                easing: 'easeOutQuart'
+            });
+
+            anime({
+                targets: '.chat-item',
+                opacity: [0, 1],
+                translateX: [-20, 0],
+                duration: 400,
+                easing: 'easeOutQuart',
+                delay: anime.stagger(50)
+            });
+        });
+    </script>
+</body>
+</html>
